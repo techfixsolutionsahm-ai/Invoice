@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TechFix Solutions Invoice</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial,sans-serif;
+}
+
+body{
+background:#f4f6f9;
+padding:20px;
+}
+
+.invoice{
+max-width:1200px;
+margin:auto;
+background:#fff;
+padding:25px;
+border-radius:10px;
+box-shadow:0 0 10px rgba(0,0,0,.15);
+}
+
+.header{
+display:flex;
+justify-content:space-between;
+flex-wrap:wrap;
+border-bottom:3px solid #0b2d63;
+padding-bottom:15px;
+}
+
+.logo-section{
+display:flex;
+gap:15px;
+align-items:center;
+}
+
+.logo{
+width:120px;
+height:120px;
+object-fit:contain;
+}
+
+.company h1{
+color:#0b2d63;
+margin-bottom:10px;
+}
+
+.company p{
+line-height:22px;
+font-size:14px;
+}
+
+.invoice-info{
+text-align:right;
+}
+
+.invoice-info input{
+padding:8px;
+margin-top:5px;
+}
+
+.section{
+margin-top:25px;
+}
+
+.row{
+display:flex;
+gap:15px;
+margin-top:10px;
+}
+
+.row input{
+flex:1;
+padding:10px;
+border:1px solid #ccc;
+border-radius:5px;
+}
+
+.search-bar{
+display:flex;
+gap:10px;
+flex-wrap:wrap;
+margin-top:15px;
+}
+
+.search-bar input{
+padding:10px;
+width:250px;
+}
+
+button{
+padding:10px 18px;
+background:#0b2d63;
+color:#fff;
+border:none;
+cursor:pointer;
+border-radius:5px;
+}
+
+button:hover{
+background:#15408d;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+margin-top:15px;
+}
+
+th{
+background:#0b2d63;
+color:#fff;
+padding:10px;
+}
+
+td{
+border:1px solid #ddd;
+padding:8px;
+}
+
+td input{
+width:100%;
+padding:8px;
+border:none;
+outline:none;
+}
+
+.deleteBtn{
+background:red;
+padding:8px 12px;
+}
+
+.deleteBtn:hover{
+background:darkred;
+}
+
+.total-box{
+text-align:right;
+margin-top:20px;
+}
+
+.total-box h2{
+color:#0b2d63;
+}
+
+.bottom{
+display:flex;
+justify-content:space-between;
+margin-top:40px;
+flex-wrap:wrap;
+gap:20px;
+}
+
+.qr-box{
+text-align:center;
+}
+
+.qr-box img{
+width:250px;
+border:1px solid #ddd;
+padding:8px;
+}
+
+.signature{
+text-align:center;
+padding-top:100px;
+}
+
+textarea{
+width:100%;
+height:80px;
+padding:10px;
+margin-top:10px;
+}
+
+.footer{
+text-align:center;
+margin-top:30px;
+color:#666;
+}
+
+@media(max-width:768px){
+
+.header{
+flex-direction:column;
+}
+
+.invoice-info{
+text-align:left;
+margin-top:20px;
+}
+
+.row{
+flex-direction:column;
+}
+
+}
+
+@media print{
+
+button{
+display:none;
+}
+
+body{
+background:white;
+padding:0;
+}
+
+.invoice{
+box-shadow:none;
+}
+
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="invoice">
+
+<div class="header">
+
+<div class="logo-section">
+
+<img src="Logo.png" class="logo">
+
+<div class="company">
+
+<h1>TechFix Solutions</h1>
+
+<p>
+📞 8238638350 / 7862882451<br>
+✉ techfix.solutions.ahm@gmail.com<br>
+📍 P001, Ground Floor, Veer Savarkar Heights 1,
+Vasantnagar Twp, Vasant Nagar,
+Ognaj, Ahmedabad, Gujarat 380060
+</p>
+
+</div>
+
+</div>
+
+<div class="invoice-info">
+
+<h2>INVOICE</h2>
+
+Invoice No.<br>
+<input type="text" id="invoiceNo">
+
+<br><br>
+
+Date<br>
+<input type="date" id="invoiceDate">
+
+</div>
+
+</div>
+
+<div class="search-bar">
+
+<input type="text"
+id="searchInvoice"
+placeholder="Enter Invoice No">
+
+<button onclick="loadInvoice()">
+Open Invoice
+</button>
+
+<button onclick="saveInvoice()">
+Save Invoice
+</button>
+
+<button onclick="newInvoice()">
+New Invoice
+</button>
+
+<button onclick="window.print()">
+Print
+</button>
+
+</div>
+
+<div class="section">
+
+<h3>Customer Details</h3>
+
+<div class="row">
+
+<input type="text"
+id="customerName"
+placeholder="Customer Name">
+
+<input type="text"
+id="mobile"
+placeholder="Mobile Number">
+
+</div>
+
+<div class="row">
+
+<input type="text"
+id="address"
+placeholder="Address">
+
+</div>
+
+</div>
+
+<div class="section">
+
+<h3>Items</h3>
+
+<table id="invoiceTable">
+
+<tr>
+<th>Description</th>
+<th>Qty</th>
+<th>Rate</th>
+<th>Amount</th>
+<th>Action</th>
+</tr>
+
+<tr>
+
+<td>
+<input type="text">
+</td>
+
+<td>
+<input type="number"
+value="1"
+oninput="calculateTotal()">
+</td>
+
+<td>
+<input type="number"
+value="0"
+oninput="calculateTotal()">
+</td>
+
+<td class="amount">
+0.00
+</td>
+
+<td>
+<button class="deleteBtn"
+onclick="deleteRow(this)">
+❌
+</button>
+</td>
+
+</tr>
+
+</table>
+
+<br>
+
+<button onclick="addRow()">
++ Add Item
+</button>
+
+<div class="total-box">
+
+<h2>
+Total ₹
+<span id="grandTotal">
+0.00
+</span>
+</h2>
+
+<p id="amountWords"></p>
+
+</div>
+
+</div>
+
+<div class="section">
+
+<h3>Notes</h3>
+
+<textarea id="notes">
+Thank you for choosing TechFix Solutions.
+</textarea>
+
+</div>
+
+<div class="bottom">
+
+<div class="qr-box">
+
+<h3>Scan & Pay</h3>
+
+<img src="QR.png">
+
+<p>
+UPI:
+sarangkumarsolanki70-3@okicici
+</p>
+
+</div>
+
+<div class="signature">
+
+Authorized Signature
+
+<br><br><br>
+
+_________________
+
+</div>
+
+</div>
+
+<div class="footer">
+
+TechFix Solutions<br>
+https://techfixsolutions-ahm.github.io/techfixsolutions/
+
+</div>
+
+</div>
+
+<script>
+
+let invoiceCounter =
+localStorage.getItem("invoiceCounter") || 1;
+
+document.getElementById("invoiceNo").value =
+"INV-" + String(invoiceCounter).padStart(4,"0");
+
+document.getElementById("invoiceDate").valueAsDate =
+new Date();
+
+function addRow(){
+
+let table =
+document.getElementById("invoiceTable");
+
+let row =
+table.insertRow();
+
+row.innerHTML = `
+
+<td>
+<input type="text">
+</td>
+
+<td>
+<input type="number"
+value="1"
+oninput="calculateTotal()">
+</td>
+
+<td>
+<input type="number"
+value="0"
+oninput="calculateTotal()">
+</td>
+
+<td class="amount">
+0.00
+</td>
+
+<td>
+<button class="deleteBtn"
+onclick="deleteRow(this)">
+❌
+</button>
+</td>
+
+`;
+
+}
+
+function deleteRow(btn){
+
+let table =
+document.getElementById("invoiceTable");
+
+if(table.rows.length <= 2){
+alert("At least one item required");
+return;
+}
+
+btn.parentElement.parentElement.remove();
+
+calculateTotal();
+
+}
+
+function calculateTotal(){
+
+let table =
+document.getElementById("invoiceTable");
+
+let total = 0;
+
+for(let i=1;i<table.rows.length;i++){
+
+let qty =
+parseFloat(
+table.rows[i]
+.cells[1]
+.querySelector("input")
+.value
+) || 0;
+
+let rate =
+parseFloat(
+table.rows[i]
+.cells[2]
+.querySelector("input")
+.value
+) || 0;
+
+let amount = qty * rate;
+
+table.rows[i]
+.cells[3]
+.innerHTML =
+amount.toFixed(2);
+
+total += amount;
+
+}
+
+document.getElementById(
+"grandTotal"
+).innerHTML = total.toFixed(2);
+
+document.getElementById(
+"amountWords"
+).innerHTML =
+numberToWords(Math.round(total))
++ " Rupees Only";
+
+}
+
+function saveInvoice(){
+
+let data = {
+
+invoiceNo:
+document.getElementById("invoiceNo").value,
+
+date:
+document.getElementById("invoiceDate").value,
+
+customer:
+document.getElementById("customerName").value,
+
+mobile:
+document.getElementById("mobile").value,
+
+address:
+document.getElementById("address").value,
+
+notes:
+document.getElementById("notes").value,
+
+table:
+document.getElementById("invoiceTable").innerHTML
+
+};
+
+localStorage.setItem(
+data.invoiceNo,
+JSON.stringify(data)
+);
+
+alert(
+data.invoiceNo +
+" Saved Successfully"
+);
+
+}
+
+function loadInvoice(){
+
+let id =
+document.getElementById(
+"searchInvoice"
+).value;
+
+let data =
+localStorage.getItem(id);
+
+if(!data){
+
+alert("Invoice Not Found");
+
+return;
+
+}
+
+data = JSON.parse(data);
+
+document.getElementById(
+"invoiceNo"
+).value = data.invoiceNo;
+
+document.getElementById(
+"invoiceDate"
+).value = data.date;
+
+document.getElementById(
+"customerName"
+).value = data.customer;
+
+document.getElementById(
+"mobile"
+).value = data.mobile;
+
+document.getElementById(
+"address"
+).value = data.address;
+
+document.getElementById(
+"notes"
+).value = data.notes;
+
+document.getElementById(
+"invoiceTable"
+).innerHTML = data.table;
+
+calculateTotal();
+
+}
+
+function newInvoice(){
+
+let current =
+parseInt(
+localStorage.getItem(
+"invoiceCounter"
+) || 1
+);
+
+current++;
+
+localStorage.setItem(
+"invoiceCounter",
+current
+);
+
+location.reload();
+
+}
+
+function numberToWords(num){
+
+const a = [
+"",
+"One",
+"Two",
+"Three",
+"Four",
+"Five",
+"Six",
+"Seven",
+"Eight",
+"Nine",
+"Ten",
+"Eleven",
+"Twelve",
+"Thirteen",
+"Fourteen",
+"Fifteen",
+"Sixteen",
+"Seventeen",
+"Eighteen",
+"Nineteen"
+];
+
+const b = [
+"",
+"",
+"Twenty",
+"Thirty",
+"Forty",
+"Fifty",
+"Sixty",
+"Seventy",
+"Eighty",
+"Ninety"
+];
+
+if(num < 20)
+return a[num];
+
+if(num < 100)
+return b[Math.floor(num/10)]
++ " "
++ a[num%10];
+
+if(num < 1000)
+return a[Math.floor(num/100)]
++ " Hundred "
++ numberToWords(num%100);
+
+if(num < 100000)
+return numberToWords(
+Math.floor(num/1000)
+)
++ " Thousand "
++ numberToWords(num%1000);
+
+return num;
+
+}
+
+calculateTotal();
+</script>
+
+</body>
+</html>
